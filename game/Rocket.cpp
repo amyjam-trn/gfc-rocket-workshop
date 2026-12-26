@@ -24,38 +24,31 @@ void CRocket::OnUpdate(Uint32 time, Uint32 deltaTime)
 	////////////////////////////////////////////////////////
 	////////////////////////////////////////////////////////
 	// THIS IS WHERE YOU ARE SUPPOSED TO INSERT YOUR CODE!!!
+	SetFuel(GetFuel() - abs(GetThrust()) / 20); // burn fuel
+	mass = GetMass() + (GetFuel() * massPF); // mass of rocket + fuel
+
+	//distances to earth + moon centre squared
+	r_E_sq = (GetX() - c_earth) * (GetX() - c_earth);
+	r_M_sq = (GetX() - c_moon) * (GetX() - c_moon);
+
+	// gravity towards earth and moon
+	grav_moon = mass * GM_moon / (r_M_sq);
+	grav_earth = mass * GM_earth / (r_E_sq);
 	
-
-
-	// 1. Burn your fuel
-	SetFuel(GetFuel() - abs(GetThrust()) / 20);
-
-
-	// 2. Calculate the Mass of the Rocket
-	// It should be the rocket own mass, for example 120, plus the fuel
-	// So - uncomment the next line of code and type in the formula!
-
-	// float mass = 
-
-
-	// 3. Calculate the distance Earth - rocket [ NOTE: position of the rocket is GetX() ]
-	// float rEarth = 
-
-	// 4. Calculate the distance Moon - rocket
-	// float rMoon = 
-
-	// 5. Calculate Earth's and Moon's gravitational force - use the Newton's formula
-
-	// 6. Calculate the engine force (thrust)
-
-	// 7. Calculate the net force (engine + gravity from the Earth + gravity from the Moon).
-	//    Note: Gravity of the Earth is pulling the rocket back; gravity of the Moon is pushing it ahead.
-
-	// 8. Find the acceleration
-
-	// 9. Find the speed (I hope you know the formula for the speed/velocity in accelerated motion?)
-	//    Names of Rocket's functions you may need here: GetSpeed to obtain the current speed, and SetSpeed to update the speed.
-
+	thrustNum = GetThrust() * thrustMult;//thrust force
+	netForce = grav_moon - grav_earth + (thrustNum); //net force
+	if (GetX() < 125 && netForce<0) // prevent rocket from going *into* the earth and moon, while thrust < gravity, but retains thrust calculation
+	{
+		SetX(125);
+		netForce = 0;
+	}
+	else if (GetX() > 720 && netForce>0)
+	{
+		SetX(720);
+		netForce = 0;
+	}
+	Accelerate(netForce / mass, 0); //accelerate
+	//displayValue = GetXVelocity(); //used for debugging - this variable is accessed by MyGame.cpp
 
 	// 10. Update the rocket's position.
 	//     I'm nice - did this part for you:
@@ -66,7 +59,7 @@ void CRocket::OnUpdate(Uint32 time, Uint32 deltaTime)
 	if (GetThrust() < 0) SetRotation(-90);
 
 	// landing tweaks
-	if (IsLandedOnEarth() && GetSpeed() <= 0 || IsLandedOnMoon() && GetSpeed() >= 0)
+	if (IsLandedOnEarth() && GetXVelocity() <= 0 || IsLandedOnMoon() && GetXVelocity() >= 0)// changed GetSpeed to GetXVelocity
 	{
 		if (landingSpeed == 0)			// if just landed:
 		{
