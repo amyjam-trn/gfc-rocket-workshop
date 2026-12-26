@@ -1,0 +1,36 @@
+CHANGELOG:
+Rocket.h:
+- Line 5: "public" allows MyGame.cpp to access "displayValue" from Rocket.cpp (ONLY used for debugging - publicity is otherwise unused)
+- L11-17: new variables used in Rocket.cpp
+
+Rocket.cpp:
+- L28-39: calculate mass, gravity, thrust, and net Force
+- L40-49: prevent rocket falling through Earth/Moon surfaces
+- L50: acceleration of the Rocket
+- L51: records displayValue used in debugging
+- L62: changed Speed to XVelocity, functionality unchanged (this was done in preparation for potential further changes, but I did not end up implementing those "further changes")
+
+MyGame.h:
+- L8-18: new variables used in MyGame.cpp
+
+MyGame.cpp:
+- L22: define long t = GetTime()
+- L24-32: update explosion and asteroid sprites
+- L33-41: collision detection, lose health, + generating explosion sprites
+- L42: "marks" argument[i] for later erasure (if erased in L42, causes a crash as arguments and asteroids no longer align)
+- L44: increments i for use in argument[i]
+- L46-51: calculate average fuel usage
+- L53-61: erase "marked" arguments, delete dead sprites
+- L65-72: new Game Over condition: health <1, resets sprite lists
+- L84-91: draw asteroids and explosions
+- L102+104: changed Speed to XVelocity, to allow directional indication of the speedometer
+- L117-120: only used during debugging, otherwise text does not display
+- L121-124: additional text displays
+- L138-140: added "refuelling" when landing on Earth, calculate total fuel used
+- L141-147: if a round trip has been completed, add 1 more asteroid + re-initialise asteroids
+- L155-158: Boolean used to determine round trips
+- L166-172: Game Over display for health<1
+- L181: rocket has health now
+- L205+205: reinitialise asteroid list + vector, but does NOT reset most parameters
+- L206-213: spawn asteroids at regular intervals between earth and moon, record initial phase for use in OnUpdate
+- L238-246: resets parameters to new game state
